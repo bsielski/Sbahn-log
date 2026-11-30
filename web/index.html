@@ -64,8 +64,10 @@
 </header>
 <main id="main"></main>
 <footer>
-  Następne 3 h: dane na żywo z tablic odjazdów MVG (odświeżane co minutę).
+  Kolejność chronologiczna: nad linią „teraz” ostatnie 12 h, pod nią następne 3 h.
+  Odjazdy: dane na żywo z tablic odjazdów MVG (odświeżane co minutę).
   Ostatnie 12 h: zapis rejestratora — stan sprzed odjazdu, którego późniejsze „poprawki” nie zmieniają.
+  „Brak pomiaru” = rejestrator nie sprawdził kursu tuż przed odjazdem. „Brak danych na żywo” = MVG nie podało opóźnienia.
   „Przyjazd” = odjazd tego samego pociągu ze stacji docelowej.
   <a href="https://github.com/bsielski/Sbahn-log/blob/main/RAPORT.md">Statystyki</a>
 </footer>
@@ -94,6 +96,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 let live = null, liveAt = null, liveErr = null;
 let archive = null, archiveErr = null;
 let route = pickInitialRoute();
+let scrollToNow = true;
 
 function pickInitialRoute() {
   const h = location.hash.replace('#', '').toUpperCase();
@@ -167,10 +170,16 @@ async function loadArchive() {
 const depTime = (t) => ms(t.depAct || t.depPlan);
 const delayOf = (t) => (t.depDelay ?? t.arrDelay ?? null);
 
+// Kurs z archiwum, którego ostatni odczyt był długo przed odjazdem —
+// rejestrator wtedy nie działał, więc nic nie wiemy (to nie wina MVG/DB).
+function noMeasure(t) {
+  return t.src !== 'live' && !!t.lastObs && ms(t.depPlan) - ms(t.lastObs) > 20 * MIN;
+}
+
 function badge(t) {
   if (t.depCanc) return '<span class="badge b-bad">odwołany</span>';
   const d = delayOf(t);
-  if (d == null) return '<span class="badge b-none">brak danych na żywo</span>';
+  if (d == null) return noMeasure(t) ? '<span class="badge b-none">brak pomiaru</span>' : '<span class="badge b-none">brak danych na żywo</span>';
   if (d <= 2) return `<span class="badge b-ok">${d > 0 ? '+' + d : 'planowo'}</span>`;
   if (d < 6) return `<span class="badge b-warn">+${d}</span>`;
   return `<span class="badge b-bad">+${d}</span>`;
@@ -191,6 +200,7 @@ function rowHtml(t, past) {
   if (t.lateChanges > 0) flags.push('⚠︎ po odjeździe dane zostały „poprawione” — tu stan sprzed odjazdu');
   if (t.missing > 0) flags.push('⚠︎ znikał z tablicy przed odjazdem');
   if (!t.depCanc && t.cancEver) flags.push('⚠︎ wcześniej widniał jako odwołany');
+  if (!t.depCanc && delayOf(t) == null && noMeasure(t)) flags.push(`ostatni odczyt rejestratora: ${hm(t.lastObs)} — przed odjazdem nie było pomiaru`);
   const notes = (t.notes || '').split(/ \| | · /).filter((n) => n && n !== 'Bauarbeiten');
   return `<div class="row${past ? ' past' : ''}">
     <div class="time${t.depCanc ? ' canc' : ''}">${hm(t.depPlan)}</div>
@@ -234,12 +244,20 @@ function render() {
   let html = '';
   if (liveErr) html += `<div class="err">Brak połączenia z MVG (${esc(liveErr)}). ${upFromArchive ? 'Najbliższe odjazdy pokazane z archiwum — mogą być opóźnione o kilkanaście minut.' : 'Pokazuję ostatnie pobrane dane.'}</div>`;
   if (archiveErr) html += `<div class="err">Nie udało się wczytać archiwum (${esc(archiveErr)}).</div>`;
-  html += `<h2>Następne 3 h${upFromArchive ? ' (z archiwum)' : ''}</h2><div class="list">`;
-  html += upcoming.length ? upcoming.map((t) => rowHtml(t, false)).join('') : '<div class="empty">Brak odjazdów w ciągu 3 h.</div>';
-  html += `</div><h2>Ostatnie 12 h</h2>`;
+  html += `<h2>Ostatnie 12 h</h2>`;
   html += `<div class="summary"><span class="chip">${s.n} kursów</span><span class="chip">odwołane: ${s.canc}</span><span class="chip">≥5 min: ${s.d5}</span><span class="chip">≥10 min: ${s.d10}</span></div>`;
-  html += `<div class="list">${past.length ? past.map((t) => rowHtml(t, true)).join('') : '<div class="empty">Brak zapisanych kursów (rejestrator działa od 30.11.2026).</div>'}</div>`;
+  html += `<div class="list">`;
+  html += past.length ? past.slice().reverse().map((t) => rowHtml(t, true)).join('') : '<div class="empty">Brak zapisanych kursów z ostatnich 12 h.</div>';
+  html += `<div class="nowline" id="now">▼ teraz ${fTime.format(new Date())}${upFromArchive ? ' · odjazdy z archiwum' : ' · odjazdy na żywo'}</div>`;
+  html += upcoming.length ? upcoming.map((t) => rowHtml(t, false)).join('') : '<div class="empty">Brak odjazdów w ciągu 3 h.</div>';
+  html += `</div>`;
   document.getElementById('main').innerHTML = html;
+  if (scrollToNow) {
+    scrollToNow = false;
+    const el = document.getElementById('now');
+    const head = document.querySelector('header').offsetHeight;
+    try { if (el) window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - head - 8); } catch (e) {}
+  }
 
   const a = archive?.generatedAt ? hm(archive.generatedAt) : '–';
   document.getElementById('stamp').textContent = `Na żywo: ${liveAt ? fSec.format(liveAt) : '–'} · archiwum: ${a}`;
@@ -255,6 +273,7 @@ document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('cli
   route = b.dataset.route;
   try { localStorage.setItem('sbahn-route', route); } catch (e) {}
   history.replaceState(null, '', '#' + route);
+  scrollToNow = true;
   render();
 }));
 document.getElementById('refresh').addEventListener('click', refresh);
