@@ -84,45 +84,54 @@ function matchesRule(d, rule) {
 
 export const COLUMNS = [
   'klucz', 'data', 'kierunek', 'linia', 'cel',
-  'odj_plan', 'odj_rzecz', 'odj_opozn_min', 'odj_odwolany', 'odj_na_zywo', 'odj_obs',
-  'prz_plan', 'prz_rzecz', 'prz_opozn_min', 'prz_odwolany', 'prz_na_zywo', 'prz_obs',
+  'odj_plan', 'odj_rzecz', 'odj_opozn_min', 'odj_odwolany', 'odj_na_zywo', 'odj_obs', 'odj_oczek',
+  'prz_plan', 'prz_rzecz', 'prz_opozn_min', 'prz_odwolany', 'prz_na_zywo', 'prz_obs', 'prz_oczek',
   'odwolany_kiedykolwiek', 'max_opozn_min', 'zmiany_po_fakcie', 'znikal_z_tablicy',
   'pierwsza_obs', 'ostatnia_obs', 'liczba_obs', 'uwagi', 'trip_id',
 ];
 
 export const tripKey = (routeKey, dep) => `${localDate(dep.planned)}|${routeKey}|${localTime(dep.planned)}|${dep.line}`;
 
-// Scala jedną stronę kursu (odjazd/przyjazd). Zasada: obserwacje zrobione
-// dłużej niż freezeMin po (rzeczywistym) czasie zdarzenia NIE nadpisują tego,
-// co zapisaliśmy wcześniej — bo to właśnie "po fakcie" aplikacje wygładzają dane.
-function mergeSide(rec, p, obs, nowMs, freezeMin) {
+// Scala jedną stronę kursu (odjazd/przyjazd) według zasad:
+//  1. Późniejsza godzina odjazdu niż poprzednio — zawsze przyjmujemy.
+//  2. Odwołanie zawsze przyjmujemy i ono "zakrywa" godzinę. Przywrócenie
+//     odwołanego kursu uznajemy tylko, gdy przyszło przed planowym odjazdem
+//     i z danymi na żywo; inaczej to zmiana po fakcie.
+//  3. Wcześniejsza godzina niż poprzednio jest możliwa (pociąg nadrobił),
+//     ale tylko jeśli nie wypada przed chwilą, w której sami widzieliśmy,
+//     że pociąg jeszcze czeka (`*_oczek`). Taka zmiana = fałszowanie historii:
+//     odrzucamy ją i liczymy w `zmiany_po_fakcie`.
+function mergeSide(rec, p, obs, nowMs, pendingFloorMs = NaN) {
   if (!obs) return;
   rec[`${p}_plan`] = obs.planned;
   const haveData = rec[`${p}_obs`] !== '' && rec[`${p}_obs`] != null;
+  const prevCancelled = rec[`${p}_odwolany`] === '1';
+  const prevRealtime = rec[`${p}_na_zywo`] === '1';
   const prevMs = t(rec[`${p}_rzecz`] || rec[`${p}_plan`]);
   const obsMs = t(obs.actual || obs.planned);
-  const eventMs = haveData ? Math.max(obsMs, prevMs) : obsMs;
-  let late = nowMs > eventMs + freezeMin * MIN;
-  if (haveData && !late) {
-    // Zmiana wstecz: nowa obserwacja twierdzi, że pociąg odjechał wcześniej,
-    // niż wynikało z poprzedniej, i ta "wcześniejsza" chwila już minęła.
-    if (rec[`${p}_rzecz`] && obs.realtime && obs.actual && obsMs < prevMs - 2 * MIN && nowMs > obsMs + MIN) late = true;
-    // Odwołany kurs "przywrócony" po planowej godzinie odjazdu.
-    if (rec[`${p}_odwolany`] === '1' && !obs.cancelled && nowMs > t(obs.planned)) late = true;
-  }
+  // najpóźniejsza chwila, w której pociąg na pewno jeszcze nie odjechał
+  const ownPending = t(rec[`${p}_oczek`]);
+  const pendingMs = Math.max(Number.isNaN(ownPending) ? -Infinity : ownPending, Number.isNaN(pendingFloorMs) ? -Infinity : pendingFloorMs);
 
-  if (late && haveData) {
-    const prevCancelled = rec[`${p}_odwolany`] === '1';
+  let accept = true;
+  if (haveData) {
+    if (prevCancelled && !obs.cancelled) {
+      accept = obs.realtime && nowMs < t(obs.planned);
+    } else if (!obs.cancelled && !prevCancelled) {
+      if (!obs.realtime && prevRealtime) accept = false; // brak danych na żywo nie zastępuje danych na żywo
+      else if (obs.realtime && obsMs < prevMs && obsMs < pendingMs - MIN) accept = false; // wstecz
+    }
+  }
+  // zapamiętaj, że w tej chwili pociąg jeszcze czekał na odjazd
+  if (!obs.cancelled && obsMs > nowMs) rec[`${p}_oczek`] = new Date(nowMs).toISOString();
+
+  if (!accept) {
     const prevDelay = rec[`${p}_opozn_min`] === '' ? null : Number(rec[`${p}_opozn_min`]);
-    const differs =
-      prevCancelled !== obs.cancelled ||
-      (prevDelay != null && obs.delayMin != null && Math.abs(prevDelay - obs.delayMin) >= 3) ||
-      (prevDelay != null && prevDelay >= 3 && obs.delayMin == null && !obs.cancelled);
+    const differs = prevCancelled !== obs.cancelled ||
+      (prevDelay != null && obs.delayMin != null && prevDelay !== obs.delayMin);
     if (differs) rec._changedLate = true;
     return;
   }
-  // nie zastępuj danych na żywo obserwacją bez danych na żywo
-  if (!obs.realtime && rec[`${p}_na_zywo`] === '1') return;
   rec[`${p}_rzecz`] = obs.realtime && !obs.cancelled ? obs.actual : '';
   rec[`${p}_opozn_min`] = obs.delayMin == null ? '' : String(obs.delayMin);
   rec[`${p}_odwolany`] = obs.cancelled ? '1' : '0';
@@ -132,12 +141,20 @@ function mergeSide(rec, p, obs, nowMs, freezeMin) {
   if (obs.delayMin != null) rec.max_opozn_min = String(Math.max(Number(rec.max_opozn_min || 0), obs.delayMin));
 }
 
+// Pociąg nie może dojechać na stację docelową wcześniej, niż pozwala
+// rozkładowy czas jazdy od chwili, gdy jeszcze stał na stacji początkowej.
+function arrivalFloor(rec) {
+  const depPending = t(rec.odj_oczek);
+  if (Number.isNaN(depPending) || !rec.prz_plan || !rec.odj_plan) return NaN;
+  return depPending + (t(rec.prz_plan) - t(rec.odj_plan)) - MIN;
+}
+
 export function emptyRecord() {
   return Object.fromEntries(COLUMNS.map((c) => [c, '']));
 }
 
 // records: Map klucz -> rekord (obiekt z kolumnami COLUMNS)
-export function mergeTrips(records, routeKey, trips, nowMs, freezeMin) {
+export function mergeTrips(records, routeKey, trips, nowMs) {
   const seen = new Set();
   for (const { dep, arr } of trips) {
     const key = tripKey(routeKey, dep);
@@ -154,8 +171,9 @@ export function mergeTrips(records, routeKey, trips, nowMs, freezeMin) {
     }
     rec.cel = dep.direction || rec.cel;
     rec.trip_id = dep.tripId || rec.trip_id;
-    mergeSide(rec, 'odj', dep, nowMs, freezeMin);
-    mergeSide(rec, 'prz', arr, nowMs, freezeMin);
+    mergeSide(rec, 'odj', dep, nowMs);
+    if (arr) rec.prz_plan = arr.planned;
+    mergeSide(rec, 'prz', arr, nowMs, arrivalFloor(rec));
     if (rec._changedLate) {
       rec.zmiany_po_fakcie = String(Number(rec.zmiany_po_fakcie || 0) + 1);
       delete rec._changedLate;
@@ -187,7 +205,7 @@ export function processRun(records, config, boards, nowMs, windowStartMs, window
   for (const route of config.routes) {
     const trips = pairTrips(boards[route.from].dep, boards[route.to].arr, route.unmatched);
     count += trips.length;
-    const seen = mergeTrips(records, route.key, trips, nowMs, config.freezeAfterMinutes);
+    const seen = mergeTrips(records, route.key, trips, nowMs);
     // Pociąg już zniknął z tablicy stacji początkowej (odjechał), ale jest
     // jeszcze na tablicy docelowej — uzupełnij/sprawdź samą stronę przyjazdu.
     const paired = new Set(trips.map((x) => x.arr?.tripId).filter(Boolean));
@@ -196,7 +214,7 @@ export function processRun(records, config, boards, nowMs, windowStartMs, window
       const rec = [...records.values()].find((r) => r.kierunek === route.key && r.trip_id === a.tripId && r.prz_plan === a.planned);
       if (!rec) continue;
       const arr = a.endsHere ? { ...a, cancelled: false, realtime: false, delayMin: null, actual: null } : a;
-      mergeSide(rec, 'prz', arr, nowMs, config.freezeAfterMinutes);
+      mergeSide(rec, 'prz', arr, nowMs, arrivalFloor(rec));
       if (rec._changedLate) {
         rec.zmiany_po_fakcie = String(Number(rec.zmiany_po_fakcie || 0) + 1);
         delete rec._changedLate;

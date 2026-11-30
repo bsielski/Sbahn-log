@@ -46,6 +46,14 @@ function boards(now) {
     MS.push(item({ trip: 4, dest: 'Moosach', time: '08:02', delay: 2 }));
     GR.push(item({ trip: 4, dest: 'Moosach', time: '08:08', delay: 2 }));
   }
+  // T7 08:22: prognoza +6, potem przed odjazdem poprawia się do +3 (pociąg nadrobił) — to NIE fałszowanie
+  const t7 = n < at('08:10') ? 6 : 3;
+  MS.push(item({ trip: 7, dest: 'Moosach', time: '08:22', delay: t7 }));
+  GR.push(item({ trip: 7, dest: 'Moosach', time: '08:28', delay: t7 }));
+  // T8 08:42: +5, a po odjeździe tablica mówi "planowo" — wstecz, odrzucić
+  const t8 = n < at('08:50') ? 5 : 0;
+  MS.push(item({ trip: 8, dest: 'Moosach', time: '08:42', delay: t8 }));
+  GR.push(item({ trip: 8, dest: 'Moosach', time: '08:48', delay: t8 }));
   // T5 Grub 07:15 → MS 07:22 kierunek Erding, +4
   GR.push(item({ trip: 5, dest: 'Erding', time: '07:15', delay: 4 }));
   MS.push(item({ trip: 5, dest: 'Erding', time: '07:22', delay: 4 }));
@@ -62,7 +70,7 @@ function boards(now) {
 
 test('symulacja dnia', () => {
   let records = new Map();
-  for (const now of ['06:55', '07:05', '07:15', '07:25', '07:35', '07:45', '07:55', '07:58', '08:05', '08:15', '08:25']) {
+  for (const now of ['06:55', '07:05', '07:15', '07:25', '07:35', '07:45', '07:55', '07:58', '08:05', '08:15', '08:25', '08:35', '08:45', '08:53', '08:57']) {
     const { b, n } = boards(now);
     processRun(records, config, b, n, n - 5 * 60000, n + 45 * 60000);
     records = new Map(parseCSV(toCSV([...records.values()])).map((r) => [r.klucz, r]));
@@ -82,8 +90,15 @@ test('symulacja dnia', () => {
 
   assert.equal(get('MS-GR', '08:02').znikal_z_tablicy, '1');
 
+  const t7 = get('MS-GR', '08:22');
+  assert.equal(t7.odj_opozn_min, '3', 'poprawa prognozy przed odjazdem przyjęta');
+  assert.equal(t7.zmiany_po_fakcie, '0'); assert.equal(t7.max_opozn_min, '6');
+  const t8 = get('MS-GR', '08:42');
+  assert.equal(t8.odj_opozn_min, '5'); assert.equal(t8.prz_opozn_min, '5', 'cofnięcie godziny po fakcie odrzucone');
+  assert.ok(Number(t8.zmiany_po_fakcie) > 0);
+
   const msgr = [...records.values()].filter((r) => r.kierunek === 'MS-GR');
-  assert.equal(msgr.length, 4, 'pociągi do Erding nie trafiły do MS→Grub');
+  assert.equal(msgr.length, 6, 'pociągi do Erding nie trafiły do MS→Grub');
 
   const t5 = get('GR-MS', '07:15');
   assert.equal(t5.odj_opozn_min, '4'); assert.equal(t5.prz_plan, iso(at('07:22')));
@@ -94,9 +109,9 @@ test('symulacja dnia', () => {
   const dir = mkdtempSync(`${tmpdir()}/sbahn-`) + '/';
   mkdirSync(`${dir}data`); copyFileSync(`${root}config.json`, `${dir}config.json`);
   writeFileSync(`${dir}data/2026-12.csv`, toCSV([...records.values()]));
-  execFileSync('node', [`${root}src/report.js`], { env: { ...process.env, SBAHN_ROOT: dir, NOW_MS: String(at('09:00')) } });
+  execFileSync('node', [`${root}src/report.js`], { env: { ...process.env, SBAHN_ROOT: dir, NOW_MS: String(at('09:10')) } });
   const md = readFileSync(`${dir}RAPORT.md`, 'utf8');
   console.log(md);
-  assert.match(md, /Markt Schwaben → Grub \| 4 \| 1 \(25%\) \| 1 \(25%\)/);
+  assert.match(md, /Markt Schwaben → Grub \| 6 \| 1 \(17%\) \| 2 \(33%\)/);
   assert.match(md, /Grub → Markt Schwaben \| 2 \| 0 \(0%\)/);
 });

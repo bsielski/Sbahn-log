@@ -12,12 +12,23 @@ opóźnienie i odwołanie.
 
 ## Jak to chroni przed „poprawianiem przeszłości”
 
-- Dla każdego kursu zapisujemy stan z ostatniej obserwacji przed odjazdem
-  (do 10 min po rzeczywistym odjeździe). Późniejsze dane go **nie nadpisują**.
-- Jeśli po fakcie DB pokazuje coś innego (np. odwołany kurs nagle „jechał
-  planowo”), kurs dostaje znacznik `zmiany_po_fakcie`.
-- Jeśli kurs zniknął z tablicy przed odjazdem (bez oznaczenia jako odwołany),
-  dostaje znacznik `znikal_z_tablicy`.
+Co 5 minut zapisujemy tablice od kilku minut wstecz do kilku godzin naprzód.
+Każda nowa obserwacja kursu przechodzi przez te zasady:
+
+1. **Późniejsza godzina odjazdu niż poprzednio** — zawsze przyjmowana.
+2. **Odwołanie** — zawsze przyjmowane, „zakrywa” godzinę. Przywrócenie
+   odwołanego kursu uznajemy tylko, gdy DB ogłosiło je przed planowym
+   odjazdem (z danymi na żywo). Później = zmiana po fakcie.
+3. **Wcześniejsza godzina niż poprzednio** — przyjmowana tylko wtedy, gdy
+   jest fizycznie możliwa: nie wypada przed chwilą, w której sami
+   widzieliśmy, że pociąg jeszcze czeka (kolumny `*_oczek`; dla stacji
+   docelowej liczymy też rozkładowy czas jazdy). Tak bywa, gdy pociąg
+   nadrobi opóźnienie przed odjazdem. Jeśli godzina cofa się przed tę
+   chwilę (np. nagle „planowo” po wcześniejszym +7), to fałszowanie historii:
+   obserwacja jest odrzucana, a kurs dostaje znacznik `zmiany_po_fakcie`.
+4. Obserwacja bez danych na żywo nie zastępuje danych na żywo.
+5. Kurs, który zniknął z tablicy przed odjazdem bez oznaczenia jako
+   odwołany, dostaje znacznik `znikal_z_tablicy`.
 
 ## Kolumny w CSV
 
@@ -30,6 +41,7 @@ opóźnienie i odwołanie.
 | `prz_*` | to samo na stacji docelowej (MVG podaje tylko odjazdy, więc to odjazd tego samego pociągu ze stacji docelowej ≈ przyjazd; `prz_odwolany=1` = pociąg nie dojechał). Pusty czas = pociąg tam kończy bieg |
 | `odwolany_kiedykolwiek` | 1 = choć raz widniał jako odwołany |
 | `max_opozn_min` | największe zaobserwowane opóźnienie |
+| `odj_oczek` / `prz_oczek` | ostatnia chwila, w której tablica pokazywała pociąg jako jeszcze nieodjechany |
 | `zmiany_po_fakcie` | ile razy dane po odjeździe różniły się od zapisanych |
 | `znikal_z_tablicy` | ile razy kurs zniknął z tablicy przed odjazdem |
 | `uwagi` | komunikaty DB (np. „Fahrt fällt aus”, przyczyny) |

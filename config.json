@@ -20,6 +20,5 @@
     }
   ],
   "transportTypes": "SBAHN",
-  "freezeAfterMinutes": 10,
   "missingWindowMinutes": 45
 }
