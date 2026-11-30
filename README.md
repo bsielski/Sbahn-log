@@ -5,6 +5,8 @@ Markt Schwaben i Grub, łączy je w kursy w obu kierunkach (po numerze pociągu)
 co było widać **przed odjazdem**: planową godzinę, prognozę/rzeczywisty czas,
 opóźnienie i odwołanie.
 
+**Rozkład na żywo + ostatnie 12 h:** https://bsielski.github.io/Sbahn-log/ (`#MS-GR` lub `#GR-MS` na końcu adresu wybiera kierunek)
+
 **Wyniki:** [RAPORT.md](RAPORT.md) (odświeżany przy każdym uruchomieniu)
 **Surowe dane:** `data/RRRR-MM.csv` (jeden plik na miesiąc, da się otworzyć w Excelu)
 
@@ -38,6 +40,7 @@ opóźnienie i odwołanie.
 - **Częstotliwość i godziny:** `.github/workflows/collect.yml`, linia `cron`
   (czas UTC). Domyślnie co 5 minut, ok. 4:00–24:00.
 - **Stacje i kierunki:** `config.json`.
+- **Strona:** źródło w `web/index.html`, opublikowana z gałęzi `gh-pages` (po zmianie skopiuj plik tam).
 - **Ręczne uruchomienie:** zakładka *Actions* → *Zbieranie danych S-Bahn* → *Run workflow*.
 
 ## Uwagi
