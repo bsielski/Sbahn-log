@@ -1,0 +1,44 @@
+name: Zbieranie danych S-Bahn
+
+on:
+  schedule:
+    # co 10 minut, 03–22 UTC = ok. 04:00–24:00 czasu zimowego (05:00–01:00 letniego)
+    - cron: '*/10 3-22 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Pobierz tablice odjazdów i zapisz kursy
+        run: node src/collect.js
+      - name: Odśwież raport
+        if: always()
+        run: node src/report.js
+      - name: Zapisz zmiany w repozytorium
+        if: always()
+        run: |
+          git config user.name "sbahn-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data RAPORT.md
+          if git diff --cached --quiet; then echo "Bez zmian"; exit 0; fi
+          git commit -q -m "Dane S-Bahn $(TZ=Europe/Berlin date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep 5
+          done
+          exit 1

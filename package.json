@@ -1,0 +1,16 @@
+{
+  "name": "sbahn-log",
+  "scripts": {
+    "collect": "node src/collect.js",
+    "report": "node src/report.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "db-vendo-client": "^6.11.3"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

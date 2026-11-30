@@ -1,0 +1,26 @@
+{
+  "stations": {
+    "MS": { "id": "8003879", "name": "Markt Schwaben" },
+    "GR": { "id": "8002435", "name": "Grub (Oberbay)" }
+  },
+  "routes": [
+    {
+      "key": "MS-GR",
+      "label": "Markt Schwaben → Grub",
+      "from": "MS",
+      "to": "GR",
+      "unmatched": { "line": "^S", "directionNot": "Erding|Altenerding|Aufhausen|Koloman|Ottenhofen|Markt Schwaben" }
+    },
+    {
+      "key": "GR-MS",
+      "label": "Grub → Markt Schwaben",
+      "from": "GR",
+      "to": "MS",
+      "unmatched": { "line": "^S", "direction": "Erding|Altenerding|Aufhausen|Koloman|Ottenhofen|Markt Schwaben" }
+    }
+  ],
+  "lookBackMinutes": 40,
+  "freezeAfterMinutes": 10,
+  "profiles": ["dbnav", "db", "dbweb"],
+  "userAgent": "sbahn-log private delay logger"
+}
