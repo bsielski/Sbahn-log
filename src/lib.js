@@ -203,13 +203,19 @@ export function markMissing(records, routeKey, seen, windowStartMs, windowEndMs,
 export function processRun(records, config, boards, nowMs, windowStartMs, windowEndMs) {
   let count = 0;
   for (const route of config.routes) {
-    const trips = pairTrips(boards[route.from].dep, boards[route.to].arr, route.unmatched);
+    // Zbieramy tylko kursy z odjazdem w oknie ±collectWindowMinutes od teraz
+    // (przyjazdy z zapasem na czas jazdy).
+    const w = (config.collectWindowMinutes ?? 60) * MIN;
+    const inWin = (o, extra = 0) => { const p = t(o.planned); return p >= nowMs - w && p <= nowMs + w + extra; };
+    const deps = boards[route.from].dep.filter((o) => inWin(o));
+    const arrs = boards[route.to].arr.filter((o) => inWin(o, 30 * MIN));
+    const trips = pairTrips(deps, arrs, route.unmatched);
     count += trips.length;
     const seen = mergeTrips(records, route.key, trips, nowMs);
     // Pociąg już zniknął z tablicy stacji początkowej (odjechał), ale jest
     // jeszcze na tablicy docelowej — uzupełnij/sprawdź samą stronę przyjazdu.
     const paired = new Set(trips.map((x) => x.arr?.tripId).filter(Boolean));
-    for (const a of boards[route.to].arr) {
+    for (const a of arrs) {
       if (!a.tripId || paired.has(a.tripId)) continue;
       const rec = [...records.values()].find((r) => r.kierunek === route.key && r.trip_id === a.tripId && r.prz_plan === a.planned);
       if (!rec) continue;

@@ -12,7 +12,7 @@ opóźnienie i odwołanie.
 
 ## Jak to chroni przed „poprawianiem przeszłości”
 
-Co 5 minut zapisujemy tablice od kilku minut wstecz do kilku godzin naprzód.
+Co 5 minut zapisujemy kursy z odjazdem w oknie ±1 h od bieżącej chwili (`collectWindowMinutes` w `config.json`).
 Każda nowa obserwacja kursu przechodzi przez te zasady:
 
 1. **Późniejsza godzina odjazdu niż poprzednio** — zawsze przyjmowana.

@@ -20,5 +20,6 @@
     }
   ],
   "transportTypes": "SBAHN",
+  "collectWindowMinutes": 60,
   "missingWindowMinutes": 45
 }
