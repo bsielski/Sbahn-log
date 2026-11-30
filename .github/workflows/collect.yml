@@ -1,4 +1,4 @@
-name: Zbieranie danych S-Bahn
+name: Zbieranie danych S-Bahn.
 
 on:
   schedule:
