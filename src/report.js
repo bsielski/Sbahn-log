@@ -86,3 +86,27 @@ md += `\n„Zmiany po fakcie” = kursy, dla których dane DB pokazane już po o
 
 await writeFile(`${root}RAPORT.md`, md);
 console.log(`RAPORT.md: ${rows.length} kursów`);
+
+// --- tablica.json: kursy z ostatnich 12 h i następnych 3 h (dla strony z rozkładem) ---
+{
+  const H = 3600000;
+  const all = [];
+  for (const f of files) all.push(...parseCSV(await readFile(`${root}data/${f}`, 'utf8')));
+  const pick = all
+    .filter((r) => { const p = new Date(r.odj_plan).getTime(); return p >= nowMs - 12.5 * H && p <= nowMs + 3.5 * H; })
+    .map((r) => ({
+      k: r.klucz, route: r.kierunek, line: r.linia, dest: r.cel, trip: r.trip_id,
+      depPlan: r.odj_plan, depAct: r.odj_rzecz || null,
+      depDelay: r.odj_opozn_min === '' ? null : Number(r.odj_opozn_min),
+      depCanc: r.odj_odwolany === '1', depRt: r.odj_na_zywo === '1',
+      arrPlan: r.prz_plan || null, arrAct: r.prz_rzecz || null,
+      arrDelay: r.prz_opozn_min === '' ? null : Number(r.prz_opozn_min),
+      arrCanc: r.prz_odwolany === '1',
+      cancEver: r.odwolany_kiedykolwiek === '1',
+      lateChanges: Number(r.zmiany_po_fakcie || 0), missing: Number(r.znikal_z_tablicy || 0),
+      notes: r.uwagi || '', lastObs: r.ostatnia_obs,
+    }))
+    .sort((a, b) => (a.depPlan < b.depPlan ? -1 : 1));
+  await writeFile(`${root}tablica.json`, JSON.stringify({ generatedAt: new Date(nowMs).toISOString(), trips: pick }));
+  console.log(`tablica.json: ${pick.length} kursów`);
+}

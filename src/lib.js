@@ -54,7 +54,7 @@ export function pairTrips(deps, arrs, unmatchedRule) {
     if (!match && plausible) {
       let best = null;
       arrs.forEach((a, i) => {
-        if (used.has(i) || a.line !== d.line) return;
+        if (used.has(i) || a.line !== d.line || (a.direction !== d.direction && !a.endsHere)) return;
         const g = gap(d, a);
         if (g >= 2 && g <= 20 && (!best || g < best.g)) best = { a, g };
       });

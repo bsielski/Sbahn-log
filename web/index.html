@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S2 Markt Schwaben ⇄ Grub</title>
+<meta name="theme-color" content="#0f172a">
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #111827; --muted: #6b7280; --line: #e5e7eb;
+    --ok: #15803d; --okbg: #dcfce7; --warn: #a16207; --warnbg: #fef3c7; --bad: #b91c1c; --badbg: #fee2e2;
+    --accent: #1d4ed8; --tab: #e5e7eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120; --card: #111827; --text: #f3f4f6; --muted: #9ca3af; --line: #1f2937;
+      --ok: #4ade80; --okbg: #052e16; --warn: #fbbf24; --warnbg: #3a2a05; --bad: #f87171; --badbg: #3b0d0d;
+      --accent: #93c5fd; --tab: #1f2937;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: max(10px, env(safe-area-inset-top)) 12px 8px; border-bottom: 1px solid var(--line); }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { flex: 1; border: 0; border-radius: 10px; padding: 10px 6px; font: inherit; font-weight: 600; font-size: 15px; background: var(--tab); color: var(--text); }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--bg); }
+  .status { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); gap: 8px; }
+  .status button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; }
+  main { padding: 8px 12px 40px; max-width: 640px; margin: 0 auto; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 4px 8px; }
+  .summary { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 4px 8px; }
+  .chip { font-size: 13px; padding: 3px 9px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .list { background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 64px 1fr; gap: 4px 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; }
+  .time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .time.canc { text-decoration: line-through; color: var(--muted); }
+  .line1 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .badge { font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+  .b-ok { color: var(--ok); background: var(--okbg); }
+  .b-warn { color: var(--warn); background: var(--warnbg); }
+  .b-bad { color: var(--bad); background: var(--badbg); }
+  .b-none { color: var(--muted); background: var(--tab); font-weight: 600; }
+  .dest { color: var(--muted); font-size: 14px; }
+  .sub { grid-column: 2; font-size: 14px; color: var(--muted); }
+  .sub b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .flag { grid-column: 2; font-size: 13px; color: var(--warn); }
+  .note { grid-column: 2; font-size: 12px; color: var(--muted); }
+  .past .time { font-size: 18px; }
+  .empty { padding: 14px; color: var(--muted); font-size: 14px; }
+  .err { margin: 10px 4px; padding: 8px 10px; border-radius: 8px; background: var(--badbg); color: var(--bad); font-size: 13px; }
+  .nowline { padding: 6px 12px; font-size: 12px; color: var(--accent); font-weight: 600; border-top: 1px solid var(--line); }
+  footer { color: var(--muted); font-size: 12px; margin: 20px 4px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-route="MS-GR">Markt Schwaben → Grub</button>
+    <button role="tab" data-route="GR-MS">Grub → Markt Schwaben</button>
+  </div>
+  <div class="status"><span id="stamp">Ładowanie…</span><button id="refresh" type="button">Odśwież</button></div>
+</header>
+<main id="main"></main>
+<footer>
+  Następne 3 h: dane na żywo z tablic odjazdów MVG (odświeżane co minutę).
+  Ostatnie 12 h: zapis rejestratora — stan sprzed odjazdu, którego późniejsze „poprawki” nie zmieniają.
+  „Przyjazd” = odjazd tego samego pociągu ze stacji docelowej.
+  <a href="https://github.com/bsielski/Sbahn-log/blob/main/RAPORT.md">Statystyki</a>
+</footer>
+<script>
+const STATIONS = {
+  MS: { id: 'de:09175:3970', name: 'Markt Schwaben' },
+  GR: { id: 'de:09175:3950', name: 'Grub' },
+};
+const EAST = /Erding|Altenerding|Aufhausen|Koloman|Ottenhofen|Markt Schwaben/i;
+const ROUTES = {
+  'MS-GR': { from: 'MS', to: 'GR', ok: (d) => /^S/.test(d.line) && !EAST.test(d.direction) },
+  'GR-MS': { from: 'GR', to: 'MS', ok: (d) => /^S/.test(d.line) && EAST.test(d.direction) },
+};
+const API = 'https://www.mvg.de/api/bgw-pt/v3/departures';
+const ARCHIVE = 'https://raw.githubusercontent.com/bsielski/Sbahn-log/main/tablica.json';
+const MIN = 60000, H = 60 * MIN;
+const TZ = 'Europe/Berlin';
+const fDate = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const fTime = new Intl.DateTimeFormat('de-DE', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+const fSec = new Intl.DateTimeFormat('de-DE', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const hm = (iso) => (iso ? fTime.format(new Date(iso)) : '');
+const ms = (iso) => (iso ? new Date(iso).getTime() : NaN);
+const keyOf = (route, line, plan) => `${fDate.format(new Date(plan))}|${route}|${hm(plan)}|${line}`;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let live = null, liveAt = null, liveErr = null;
+let archive = null, archiveErr = null;
+let route = pickInitialRoute();
+
+function pickInitialRoute() {
+  const h = location.hash.replace('#', '').toUpperCase();
+  if (ROUTES[h]) return h;
+  try { const s = localStorage.getItem('sbahn-route'); if (ROUTES[s]) return s; } catch (e) {}
+  const hour = Number(fTime.format(new Date()).slice(0, 2));
+  return hour < 12 ? 'MS-GR' : 'GR-MS';
+}
+
+// --- dane na żywo z MVG ---
+function normalize(x, stationName) {
+  const planned = new Date(x.plannedDepartureTime).toISOString();
+  const cancelled = x.cancelled === true;
+  const rt = x.realtime === true;
+  const notes = [...(x.messages || []), ...(x.infos || []).map((i) => i.message)].filter(Boolean);
+  return {
+    trip: x.tripCode != null ? String(x.tripCode) : '',
+    line: x.label || '', direction: x.destination || '', planned,
+    actual: !cancelled && rt && x.realtimeDepartureTime ? new Date(x.realtimeDepartureTime).toISOString() : null,
+    delay: !cancelled && rt ? Number(x.delayInMinutes ?? 0) : null,
+    cancelled, rt: rt || cancelled,
+    endsHere: (x.infos || []).some((i) => i.type === 'EARLY_TERMINATION' && String(i.message || '').includes(stationName)),
+    notes: [...new Set(notes)].join(' · '),
+  };
+}
+async function fetchBoard(st) {
+  const r = await fetch(`${API}?globalId=${encodeURIComponent(st.id)}&limit=60&transportTypes=SBAHN`, { cache: 'no-store' });
+  if (!r.ok) throw new Error(`MVG HTTP ${r.status}`);
+  return (await r.json()).filter((x) => x && x.plannedDepartureTime).map((x) => normalize(x, st.name));
+}
+function pair(routeKey, boards) {
+  const R = ROUTES[routeKey];
+  const deps = boards[R.from], arrs = boards[R.to];
+  const used = new Set(), out = [];
+  for (const d of deps) {
+    const gap = (a) => (ms(a.planned) - ms(d.planned)) / MIN;
+    let m = arrs.find((a, i) => !used.has(i) && a.trip && a.trip === d.trip && gap(a) > 0 && gap(a) <= 30);
+    if (!m && R.ok(d)) {
+      let best = null;
+      arrs.forEach((a, i) => { if (!used.has(i) && a.line === d.line && (a.direction === d.direction || a.endsHere) && gap(a) >= 2 && gap(a) <= 20 && (!best || gap(a) < gap(best))) best = a; });
+      m = best;
+    }
+    if (!m && !R.ok(d)) continue;
+    if (m) used.add(arrs.indexOf(m));
+    out.push({
+      k: keyOf(routeKey, d.line, d.planned), line: d.line, dest: d.direction, trip: d.trip,
+      depPlan: d.planned, depAct: d.actual, depDelay: d.delay, depCanc: d.cancelled, depRt: d.rt,
+      arrPlan: m?.planned || null, arrAct: m && !m.endsHere ? m.actual : null,
+      arrDelay: m && !m.endsHere ? m.delay : null, arrCanc: !!(m && m.cancelled && !m.endsHere), arrEnds: !!m?.endsHere,
+      notes: [d.notes, m?.notes].filter(Boolean).join(' · '), src: 'live',
+    });
+  }
+  return out;
+}
+
+async function loadLive() {
+  try {
+    const [msB, grB] = await Promise.all([fetchBoard(STATIONS.MS), fetchBoard(STATIONS.GR)]);
+    live = { MS: msB, GR: grB }; liveAt = new Date(); liveErr = null;
+  } catch (e) { liveErr = e.message || String(e); }
+}
+async function loadArchive() {
+  try {
+    const r = await fetch(`${ARCHIVE}?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`archiwum HTTP ${r.status}`);
+    archive = await r.json(); archiveErr = null;
+  } catch (e) { archiveErr = e.message || String(e); }
+}
+
+// --- widok ---
+const depTime = (t) => ms(t.depAct || t.depPlan);
+const delayOf = (t) => (t.depDelay ?? t.arrDelay ?? null);
+
+function badge(t) {
+  if (t.depCanc) return '<span class="badge b-bad">odwołany</span>';
+  const d = delayOf(t);
+  if (d == null) return '<span class="badge b-none">brak danych na żywo</span>';
+  if (d <= 2) return `<span class="badge b-ok">${d > 0 ? '+' + d : 'planowo'}</span>`;
+  if (d < 6) return `<span class="badge b-warn">+${d}</span>`;
+  return `<span class="badge b-bad">+${d}</span>`;
+}
+
+function rowHtml(t, past) {
+  const toName = STATIONS[ROUTES[route].to].name;
+  const parts = [];
+  if (!t.depCanc && t.depAct && t.depDelay) parts.push(`${past ? 'odjechał' : 'odjazd'} <b>${hm(t.depAct)}</b>`);
+  else if (!t.depCanc && t.depDelay == null && t.arrDelay != null) parts.push(`w ${toName} opóźnienie ${t.arrDelay > 0 ? '+' + t.arrDelay : '0'}`);
+  if (t.arrEnds) parts.push(`kończy bieg w ${toName}`);
+  else if (t.arrCanc && !t.depCanc) parts.push(`<b>nie dojeżdża do ${toName}</b>`);
+  else if (t.arrPlan && !t.depCanc) {
+    const act = t.arrAct && t.arrDelay ? ` → <b>${hm(t.arrAct)}</b>` : '';
+    parts.push(`${toName} ${hm(t.arrPlan)}${act}`);
+  }
+  const flags = [];
+  if (t.lateChanges > 0) flags.push('⚠︎ po odjeździe dane zostały „poprawione” — tu stan sprzed odjazdu');
+  if (t.missing > 0) flags.push('⚠︎ znikał z tablicy przed odjazdem');
+  if (!t.depCanc && t.cancEver) flags.push('⚠︎ wcześniej widniał jako odwołany');
+  const notes = (t.notes || '').split(/ \| | · /).filter((n) => n && n !== 'Bauarbeiten');
+  return `<div class="row${past ? ' past' : ''}">
+    <div class="time${t.depCanc ? ' canc' : ''}">${hm(t.depPlan)}</div>
+    <div class="line1">${badge(t)}<span class="dest">${esc(t.line)} → ${esc(t.dest)}</span></div>
+    ${parts.length ? `<div class="sub">${parts.join(' · ')}</div>` : ''}
+    ${flags.map((f) => `<div class="flag">${f}</div>`).join('')}
+    ${notes.length ? `<div class="note">${esc([...new Set(notes)].join(' · '))}</div>` : ''}
+  </div>`;
+}
+
+function render() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.route === route)));
+  const now = Date.now();
+  const liveTrips = live ? pair(route, live) : [];
+  const archTrips = (archive?.trips || []).filter((t) => t.route === route);
+  const archByKey = new Map(archTrips.map((t) => [t.k, t]));
+
+  const upcoming = [];
+  const upKeys = new Set();
+  for (const t of liveTrips) {
+    if (depTime(t) >= now - MIN && ms(t.depPlan) <= now + 3 * H) { upcoming.push(t); upKeys.add(t.k); }
+  }
+  let upFromArchive = false;
+  if (!live) {
+    upFromArchive = true;
+    for (const t of archTrips) if (depTime(t) >= now - MIN && ms(t.depPlan) <= now + 3 * H) { upcoming.push(t); upKeys.add(t.k); }
+  }
+
+  const pastMap = new Map();
+  for (const t of archTrips) if (!upKeys.has(t.k) && depTime(t) < now - MIN && ms(t.depPlan) >= now - 12 * H) pastMap.set(t.k, t);
+  for (const t of liveTrips) if (!upKeys.has(t.k) && !archByKey.has(t.k) && depTime(t) < now - MIN && ms(t.depPlan) >= now - 12 * H) pastMap.set(t.k, t);
+  const past = [...pastMap.values()].sort((a, b) => ms(b.depPlan) - ms(a.depPlan));
+  upcoming.sort((a, b) => ms(a.depPlan) - ms(b.depPlan));
+
+  const s = { n: past.length, canc: 0, d5: 0, d10: 0 };
+  for (const t of past) {
+    if (t.depCanc || t.arrCanc) s.canc++;
+    else { const d = delayOf(t) ?? 0; if (d >= 5) s.d5++; if (d >= 10) s.d10++; }
+  }
+
+  let html = '';
+  if (liveErr) html += `<div class="err">Brak połączenia z MVG (${esc(liveErr)}). ${upFromArchive ? 'Najbliższe odjazdy pokazane z archiwum — mogą być opóźnione o kilkanaście minut.' : 'Pokazuję ostatnie pobrane dane.'}</div>`;
+  if (archiveErr) html += `<div class="err">Nie udało się wczytać archiwum (${esc(archiveErr)}).</div>`;
+  html += `<h2>Następne 3 h${upFromArchive ? ' (z archiwum)' : ''}</h2><div class="list">`;
+  html += upcoming.length ? upcoming.map((t) => rowHtml(t, false)).join('') : '<div class="empty">Brak odjazdów w ciągu 3 h.</div>';
+  html += `</div><h2>Ostatnie 12 h</h2>`;
+  html += `<div class="summary"><span class="chip">${s.n} kursów</span><span class="chip">odwołane: ${s.canc}</span><span class="chip">≥5 min: ${s.d5}</span><span class="chip">≥10 min: ${s.d10}</span></div>`;
+  html += `<div class="list">${past.length ? past.map((t) => rowHtml(t, true)).join('') : '<div class="empty">Brak zapisanych kursów (rejestrator działa od 30.11.2026).</div>'}</div>`;
+  document.getElementById('main').innerHTML = html;
+
+  const a = archive?.generatedAt ? hm(archive.generatedAt) : '–';
+  document.getElementById('stamp').textContent = `Na żywo: ${liveAt ? fSec.format(liveAt) : '–'} · archiwum: ${a}`;
+}
+
+async function refresh() {
+  document.getElementById('stamp').textContent = 'Odświeżanie…';
+  await Promise.all([loadLive(), loadArchive()]);
+  render();
+}
+
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+  route = b.dataset.route;
+  try { localStorage.setItem('sbahn-route', route); } catch (e) {}
+  history.replaceState(null, '', '#' + route);
+  render();
+}));
+document.getElementById('refresh').addEventListener('click', refresh);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+refresh();
+</script>
+</body>
+</html>

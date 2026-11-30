@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "sbahn-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data RAPORT.md
+          git add data RAPORT.md tablica.json
           if git diff --cached --quiet; then echo "Bez zmian"; exit 0; fi
           git commit -q -m "Dane S-Bahn $(TZ=Europe/Berlin date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3; do
