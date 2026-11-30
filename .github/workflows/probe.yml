@@ -1,0 +1,11 @@
+name: probe
+on: { workflow_dispatch: {} }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          echo "== MVG locations"; curl -s -m 20 -w '\nHTTP %{http_code}\n' "https://www.mvg.de/api/bgw-pt/v3/locations?query=Markt%20Schwaben&locationTypes=STATION" | head -c 1500; echo
+          echo "== MVG locations Grub"; curl -s -m 20 -w '\nHTTP %{http_code}\n' "https://www.mvg.de/api/bgw-pt/v3/locations?query=Grub&locationTypes=STATION" | head -c 1500; echo
+          echo "== transport.rest"; curl -s -m 30 -w '\nHTTP %{http_code}\n' "https://v6.db.transport.rest/stops/8003879/departures?duration=30&results=3" | head -c 1500; echo
