@@ -6,6 +6,6 @@ jobs:
     steps:
       - run: |
           set +e
-          echo "== MVG locations"; curl -s -m 20 -w '\nHTTP %{http_code}\n' "https://www.mvg.de/api/bgw-pt/v3/locations?query=Markt%20Schwaben&locationTypes=STATION" | head -c 1500; echo
-          echo "== MVG locations Grub"; curl -s -m 20 -w '\nHTTP %{http_code}\n' "https://www.mvg.de/api/bgw-pt/v3/locations?query=Grub&locationTypes=STATION" | head -c 1500; echo
-          echo "== transport.rest"; curl -s -m 30 -w '\nHTTP %{http_code}\n' "https://v6.db.transport.rest/stops/8003879/departures?duration=30&results=3" | head -c 1500; echo
+          for g in 3970 3950; do
+            echo "== dep $g"; curl -s -m 20 -w '\nHTTP %{http_code}\n' "https://www.mvg.de/api/bgw-pt/v3/departures?globalId=de:09175:$g&limit=40&offsetInMinutes=-40&transportTypes=SBAHN,BAHN,BUS,REGIONAL_BUS,SEV" | python3 -c "import sys,json; d=json.load(sys.stdin); print(len(d)); print(json.dumps(d[:3],indent=0,ensure_ascii=False)); import datetime; [print(datetime.datetime.fromtimestamp(x['plannedDepartureTime']/1000), x.get('label'), x.get('destination'), x.get('delayInMinutes'), x.get('realtime'), x.get('cancelled'), x.get('transportType')) for x in d]"
+          done
