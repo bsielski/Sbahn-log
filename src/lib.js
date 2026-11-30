@@ -11,27 +11,32 @@ export const localDate = (iso) => fmtDate.format(new Date(iso));
 export const localTime = (iso) => (iso ? fmtTime.format(new Date(iso)) : '');
 const t = (iso) => (iso ? new Date(iso).getTime() : NaN);
 
-// Pozycja z tablicy (FPTF) -> prosta obserwacja
-export function normalize(item) {
-  const planned = item.plannedWhen || item.when;
-  if (!planned) return null;
-  const cancelled = item.cancelled === true;
-  const hasDelay = typeof item.delay === 'number';
-  const remarks = (item.remarks || [])
-    .filter((r) => r && (r.type === 'warning' || r.type === 'status'))
-    .map((r) => (r.summary || r.text || '').replace(/\s+/g, ' ').trim())
+// Pozycja z tablicy odjazdów MVG -> prosta obserwacja.
+// stationName: nazwa stacji, z której pochodzi tablica (do rozpoznania
+// "Fährt nur bis <ta stacja>", czyli pociągu kończącego bieg właśnie tutaj).
+export function normalize(x, stationName = '') {
+  if (!x || !x.plannedDepartureTime) return null;
+  const planned = new Date(x.plannedDepartureTime).toISOString();
+  const cancelled = x.cancelled === true;
+  const realtime = x.realtime === true;
+  const msgs = [...(x.messages || []), ...(x.infos || []).map((i) => i.message)]
+    .map((m) => String(m || '').replace(/\s+/g, ' ').trim())
     .filter(Boolean);
+  const endsHere = !!stationName && (x.infos || []).some(
+    (i) => i.type === 'EARLY_TERMINATION' && String(i.message || '').includes(stationName),
+  );
   return {
-    tripId: item.tripId || '',
-    line: item.line?.name || '',
-    product: item.line?.product || '',
-    direction: item.direction || item.provenance || '',
+    tripId: x.tripCode != null ? String(x.tripCode) : '',
+    line: x.label || '',
+    product: x.transportType || '',
+    direction: x.destination || '',
     planned,
-    actual: cancelled ? null : item.when || planned,
-    delayMin: cancelled ? null : hasDelay ? Math.round(item.delay / 60) : null,
+    actual: cancelled ? null : realtime && x.realtimeDepartureTime ? new Date(x.realtimeDepartureTime).toISOString() : planned,
+    delayMin: cancelled || !realtime ? null : Number(x.delayInMinutes ?? 0),
     cancelled,
-    realtime: cancelled || hasDelay,
-    remarks: [...new Set(remarks)].join(' | ').slice(0, 300),
+    realtime: cancelled || realtime,
+    endsHere,
+    remarks: [...new Set(msgs)].join(' | ').slice(0, 300),
   };
 }
 
@@ -57,7 +62,12 @@ export function pairTrips(deps, arrs, unmatchedRule) {
     }
     if (match) {
       used.add(arrs.indexOf(match));
-      trips.push({ dep: d, arr: match });
+      // Pociąg kończy bieg na stacji docelowej: jego "odjazd" stamtąd jest
+      // odwołany, ale przyjazd się odbył — czas przyjazdu nieznany.
+      const arr = match.endsHere
+        ? { ...match, cancelled: false, realtime: false, delayMin: null, actual: null }
+        : match;
+      trips.push({ dep: d, arr });
     } else if (unmatchedRule && plausible) {
       trips.push({ dep: d, arr: null });
     }
@@ -88,9 +98,18 @@ export const tripKey = (routeKey, dep) => `${localDate(dep.planned)}|${routeKey}
 function mergeSide(rec, p, obs, nowMs, freezeMin) {
   if (!obs) return;
   rec[`${p}_plan`] = obs.planned;
-  const eventMs = t(obs.actual || obs.planned);
-  const late = nowMs > eventMs + freezeMin * MIN;
   const haveData = rec[`${p}_obs`] !== '' && rec[`${p}_obs`] != null;
+  const prevMs = t(rec[`${p}_rzecz`] || rec[`${p}_plan`]);
+  const obsMs = t(obs.actual || obs.planned);
+  const eventMs = haveData ? Math.max(obsMs, prevMs) : obsMs;
+  let late = nowMs > eventMs + freezeMin * MIN;
+  if (haveData && !late) {
+    // Zmiana wstecz: nowa obserwacja twierdzi, że pociąg odjechał wcześniej,
+    // niż wynikało z poprzedniej, i ta "wcześniejsza" chwila już minęła.
+    if (rec[`${p}_rzecz`] && obs.realtime && obs.actual && obsMs < prevMs - 2 * MIN && nowMs > obsMs + MIN) late = true;
+    // Odwołany kurs "przywrócony" po planowej godzinie odjazdu.
+    if (rec[`${p}_odwolany`] === '1' && !obs.cancelled && nowMs > t(obs.planned)) late = true;
+  }
 
   if (late && haveData) {
     const prevCancelled = rec[`${p}_odwolany`] === '1';
@@ -102,7 +121,9 @@ function mergeSide(rec, p, obs, nowMs, freezeMin) {
     if (differs) rec._changedLate = true;
     return;
   }
-  rec[`${p}_rzecz`] = obs.actual || '';
+  // nie zastępuj danych na żywo obserwacją bez danych na żywo
+  if (!obs.realtime && rec[`${p}_na_zywo`] === '1') return;
+  rec[`${p}_rzecz`] = obs.realtime && !obs.cancelled ? obs.actual : '';
   rec[`${p}_opozn_min`] = obs.delayMin == null ? '' : String(obs.delayMin);
   rec[`${p}_odwolany`] = obs.cancelled ? '1' : '0';
   rec[`${p}_na_zywo`] = obs.realtime ? '1' : '0';
@@ -167,6 +188,21 @@ export function processRun(records, config, boards, nowMs, windowStartMs, window
     const trips = pairTrips(boards[route.from].dep, boards[route.to].arr, route.unmatched);
     count += trips.length;
     const seen = mergeTrips(records, route.key, trips, nowMs, config.freezeAfterMinutes);
+    // Pociąg już zniknął z tablicy stacji początkowej (odjechał), ale jest
+    // jeszcze na tablicy docelowej — uzupełnij/sprawdź samą stronę przyjazdu.
+    const paired = new Set(trips.map((x) => x.arr?.tripId).filter(Boolean));
+    for (const a of boards[route.to].arr) {
+      if (!a.tripId || paired.has(a.tripId)) continue;
+      const rec = [...records.values()].find((r) => r.kierunek === route.key && r.trip_id === a.tripId && r.prz_plan === a.planned);
+      if (!rec) continue;
+      const arr = a.endsHere ? { ...a, cancelled: false, realtime: false, delayMin: null, actual: null } : a;
+      mergeSide(rec, 'prz', arr, nowMs, config.freezeAfterMinutes);
+      if (rec._changedLate) {
+        rec.zmiany_po_fakcie = String(Number(rec.zmiany_po_fakcie || 0) + 1);
+        delete rec._changedLate;
+      }
+      rec.ostatnia_obs = new Date(nowMs).toISOString();
+    }
     markMissing(records, route.key, seen, windowStartMs, windowEndMs, nowMs);
   }
   return count;

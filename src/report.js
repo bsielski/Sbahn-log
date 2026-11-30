@@ -17,10 +17,16 @@ rows = rows.filter((r) => r.odj_plan && new Date(r.odj_plan).getTime() < nowMs -
 export function status(r) {
   if (r.odj_odwolany === '1') return 'odwołany';
   if (r.prz_odwolany === '1') return 'częściowo odwołany';
-  if (r.odj_na_zywo !== '1' && r.odj_opozn_min === '') return 'brak danych';
+  if (delayOf(r) == null) return 'brak danych';
   return 'jechał';
 }
-const delayOf = (r) => (r.odj_opozn_min === '' ? null : Number(r.odj_opozn_min));
+// opóźnienie odjazdu; gdy brak danych na żywo na stacji początkowej
+// (częste, gdy pociąg tam startuje) — opóźnienie na stacji docelowej
+function delayOf(r) {
+  if (r.odj_opozn_min !== '') return Number(r.odj_opozn_min);
+  if (r.prz_opozn_min !== '') return Number(r.prz_opozn_min);
+  return null;
+}
 
 function stats(list) {
   const s = { n: list.length, cancelled: 0, d5: 0, d10: 0, nodata: 0, sum: 0, known: 0, late: 0 };
@@ -45,7 +51,7 @@ const since = (days) => rows.filter((r) => new Date(r.odj_plan).getTime() >= now
 
 let md = `# Punktualność S2: Markt Schwaben ⇄ Grub\n\n`;
 md += `Aktualizacja: ${localDate(nowMs)} ${localTime(new Date(nowMs).toISOString())} (czas lokalny). `;
-md += `Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej.\n\n`;
+md += `Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).\n\n`;
 
 for (const [days, title] of [[7, 'Ostatnie 7 dni'], [30, 'Ostatnie 30 dni']]) {
   md += `## ${title}\n\n| Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |\n|---|---|---|---|---|---|---|---|\n`;
@@ -72,7 +78,7 @@ const problems = since(7)
 for (const r of problems) {
   const st = status(r) + (Number(r.zmiany_po_fakcie) > 0 ? ' ⚠︎ zmieniony po fakcie' : '') + (Number(r.znikal_z_tablicy) > 0 ? ' ⚠︎ znikał z tablicy' : '');
   const notes = (r.uwagi || '').replace(/\|/g, '/').slice(0, 120);
-  md += `| ${r.data} | ${label[r.kierunek] || r.kierunek} | ${r.linia} | ${localTime(r.odj_plan)} | ${status(r).includes('odwołany') ? '—' : localTime(r.odj_rzecz)} | ${delayOf(r) ?? '–'} min | ${st} | ${notes} |\n`;
+  md += `| ${r.data} | ${label[r.kierunek] || r.kierunek} | ${r.linia} | ${localTime(r.odj_plan)} | ${status(r).includes('odwołany') ? '—' : (r.odj_rzecz ? localTime(r.odj_rzecz) : '–')} | ${delayOf(r) ?? '–'} min | ${st} | ${notes} |\n`;
 }
 if (!problems.length) md += `| – | – | – | – | – | – | brak | |\n`;
 

@@ -2,8 +2,8 @@ name: Zbieranie danych S-Bahn
 
 on:
   schedule:
-    # co 10 minut, 03–22 UTC = ok. 04:00–24:00 czasu zimowego (05:00–01:00 letniego)
-    - cron: '*/10 3-22 * * *'
+    # co 5 minut, 03–22 UTC = ok. 04:00–24:00 czasu zimowego (05:00–01:00 letniego)
+    - cron: '*/5 3-22 * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -19,11 +19,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --no-audit --no-fund
       - name: Pobierz tablice odjazdów i zapisz kursy
         run: node src/collect.js
       - name: Odśwież raport

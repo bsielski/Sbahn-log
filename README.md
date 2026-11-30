@@ -1,7 +1,7 @@
 # Rejestrator S2: Markt Schwaben ⇄ Grub
 
-Co 10 minut GitHub Actions pobiera tablice odjazdów i przyjazdów DB dla stacji
-Markt Schwaben i Grub (Oberbay), łączy je w kursy w obu kierunkach i zapisuje,
+Co 5 minut GitHub Actions pobiera tablice odjazdów MVG dla stacji
+Markt Schwaben i Grub, łączy je w kursy w obu kierunkach (po numerze pociągu) i zapisuje,
 co było widać **przed odjazdem**: planową godzinę, prognozę/rzeczywisty czas,
 opóźnienie i odwołanie.
 
@@ -25,7 +25,7 @@ opóźnienie i odwołanie.
 | `odj_plan` / `odj_rzecz` | planowy / rzeczywisty (prognozowany) odjazd ze stacji początkowej |
 | `odj_opozn_min` | opóźnienie odjazdu w minutach (puste = brak danych na żywo) |
 | `odj_odwolany` | 1 = kurs odwołany na stacji początkowej |
-| `prz_*` | to samo dla przyjazdu na stację docelową (`prz_odwolany=1` przy jeździe odwołanej tylko na części trasy) |
+| `prz_*` | to samo na stacji docelowej (MVG podaje tylko odjazdy, więc to odjazd tego samego pociągu ze stacji docelowej ≈ przyjazd; `prz_odwolany=1` = pociąg nie dojechał). Pusty czas = pociąg tam kończy bieg |
 | `odwolany_kiedykolwiek` | 1 = choć raz widniał jako odwołany |
 | `max_opozn_min` | największe zaobserwowane opóźnienie |
 | `zmiany_po_fakcie` | ile razy dane po odjeździe różniły się od zapisanych |
@@ -36,19 +36,21 @@ opóźnienie i odwołanie.
 ## Ustawienia
 
 - **Częstotliwość i godziny:** `.github/workflows/collect.yml`, linia `cron`
-  (czas UTC). Domyślnie co 10 minut, ok. 4:00–24:00.
+  (czas UTC). Domyślnie co 5 minut, ok. 4:00–24:00.
 - **Stacje i kierunki:** `config.json`.
 - **Ręczne uruchomienie:** zakładka *Actions* → *Zbieranie danych S-Bahn* → *Run workflow*.
 
 ## Uwagi
 
-- Dane pochodzą z API aplikacji DB Navigator / bahn.de (biblioteka
-  [db-vendo-client](https://github.com/public-transport/db-vendo-client)).
-  To nieoficjalny dostęp; przy kilku zapytaniach na 10 minut do użytku
-  prywatnego. Jeśli DB zacznie blokować zapytania z GitHuba, skrypt sam
-  próbuje innych wariantów API, a błędy zapisuje w `data/bledy.log`.
-- GitHub uruchamia zaplanowane zadania z opóźnieniem (czasem 10–20 min) —
-  dlatego każde zapytanie obejmuje 40 minut wstecz i 20 do przodu.
+- Dane pochodzą z publicznego API tablic odjazdów MVG (to samo, co na mvg.de
+  i w aplikacji MVG Fahrinfo), które dla S-Bahn bierze dane na żywo od DB.
+  API DB blokuje zapytania z serwerów GitHuba, MVG — nie. Błędy pobierania
+  trafiają do `data/bledy.log`.
+- Gdy na stacji początkowej brak danych na żywo (zdarza się, gdy pociąg tam
+  startuje), raport bierze opóźnienie ze stacji docelowej.
+- GitHub uruchamia zaplanowane zadania z opóźnieniem (czasem 5–20 min), więc
+  ostatnia obserwacja przed odjazdem bywa sprzed kilkunastu minut. Odwołanie
+  ogłoszone w ostatniej chwili może więc umknąć.
 - W repozytorium publicznym minuty GitHub Actions są darmowe bez limitu. W
   prywatnym limit to 2000 min/miesiąc — wtedy zmień `cron` np. na
   `*/20 3-19 * * 1-5` (co 20 min, tylko dni robocze).
