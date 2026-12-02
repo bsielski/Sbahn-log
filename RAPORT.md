@@ -1,26 +1,27 @@
 # Punktualność S2: Markt Schwaben ⇄ Grub
 
-Aktualizacja: 2026-12-01 08:51 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
+Aktualizacja: 2026-12-02 06:03 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
 
 ## Ostatnie 7 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 22 | 4 (18%) | 2 (9%) | 2 (9%) | 7.2 min | 13 | 0 |
-| Grub → Markt Schwaben | 32 | 0 (0%) | 3 (9%) | 1 (3%) | 4.6 min | 24 | 0 |
+| Markt Schwaben → Grub | 25 | 4 (16%) | 4 (16%) | 2 (8%) | 6.1 min | 13 | 0 |
+| Grub → Markt Schwaben | 35 | 0 (0%) | 3 (9%) | 1 (3%) | 4.3 min | 25 | 0 |
 
 ## Ostatnie 30 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 22 | 4 (18%) | 2 (9%) | 2 (9%) | 7.2 min | 13 | 0 |
-| Grub → Markt Schwaben | 32 | 0 (0%) | 3 (9%) | 1 (3%) | 4.6 min | 24 | 0 |
+| Markt Schwaben → Grub | 25 | 4 (16%) | 4 (16%) | 2 (8%) | 6.1 min | 13 | 0 |
+| Grub → Markt Schwaben | 35 | 0 (0%) | 3 (9%) | 1 (3%) | 4.3 min | 25 | 0 |
 
 ## Dzień po dniu (14 dni)
 
 | Data | Kierunek | Kursy | Odwołane | ≥5 min | ≥10 min |
 |---|---|---|---|---|---|
-| 2026-12-01 | Markt Schwaben → Grub | 1 | 0 | 0 | 0 |
+| 2026-12-01 | Markt Schwaben → Grub | 4 | 0 | 2 | 0 |
+| 2026-12-01 | Grub → Markt Schwaben | 3 | 0 | 0 | 0 |
 | 2026-11-30 | Markt Schwaben → Grub | 21 | 4 | 2 | 2 |
 | 2026-11-30 | Grub → Markt Schwaben | 32 | 0 | 3 | 1 |
 
@@ -28,6 +29,8 @@ Aktualizacja: 2026-12-01 08:51 (czas lokalny). Liczone są kursy, które już po
 
 | Data | Kierunek | Linia | Plan | Rzeczywiście | Opóźn. | Status | Uwagi |
 |---|---|---|---|---|---|---|---|
+| 2026-12-01 | Markt Schwaben → Grub | S2 | 09:36 | 09:41 | 5 min | jechał |  |
+| 2026-12-01 | Markt Schwaben → Grub | S2 | 09:16 | 09:23 | 7 min | jechał |  |
 | 2026-11-30 | Grub → Markt Schwaben | S2 | 18:17 | – | 5 min | jechał |  |
 | 2026-11-30 | Grub → Markt Schwaben | S2 | 17:37 | 17:48 | 11 min | jechał |  |
 | 2026-11-30 | Grub → Markt Schwaben | S2 | 17:17 | 17:22 | 5 min | jechał | Verspätung eines vorausfahrenden Zuges |
