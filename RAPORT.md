@@ -1,13 +1,13 @@
 # Punktualność S2: Markt Schwaben ⇄ Grub
 
-Aktualizacja: 2026-12-07 02:25 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
+Aktualizacja: 2026-12-07 13:45 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
 
 ## Ostatnie 7 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 57 | 5 (9%) | 6 (11%) | 3 (5%) | 4.7 min | 36 | 0 |
-| Grub → Markt Schwaben | 68 | 0 (0%) | 7 (10%) | 3 (4%) | 4.5 min | 44 | 0 |
+| Markt Schwaben → Grub | 45 | 1 (2%) | 6 (13%) | 3 (7%) | 4.7 min | 28 | 0 |
+| Grub → Markt Schwaben | 51 | 0 (0%) | 7 (14%) | 3 (6%) | 4.8 min | 31 | 0 |
 
 ## Ostatnie 30 dni
 
@@ -53,9 +53,5 @@ Aktualizacja: 2026-12-07 02:25 (czas lokalny). Liczone są kursy, które już po
 | 2026-11-30 | Grub → Markt Schwaben | S2 | 17:17 | 17:22 | 5 min | jechał | Verspätung eines vorausfahrenden Zuges |
 | 2026-11-30 | Markt Schwaben → Grub | S2 | 17:16 | 17:30 | 14 min | jechał | Bauarbeiten |
 | 2026-11-30 | Markt Schwaben → Grub | S2 | 16:56 | 17:12 | 16 min | jechał | Bauarbeiten |
-| 2026-11-30 | Markt Schwaben → Grub | S2 | 07:32 | — | – min | odwołany | Bauarbeiten / Fährt nur bis Markt Schwaben |
-| 2026-11-30 | Markt Schwaben → Grub | S2 | 07:12 | — | – min | odwołany | Bauarbeiten / Fährt nur bis Markt Schwaben |
-| 2026-11-30 | Markt Schwaben → Grub | S2 | 06:52 | — | – min | odwołany | Bauarbeiten / Fährt nur bis Markt Schwaben |
-| 2026-11-30 | Markt Schwaben → Grub | S2 | 06:32 | — | – min | odwołany | Bauarbeiten / Fährt nur bis Markt Schwaben |
 
 „Zmiany po fakcie” = kursy, dla których dane DB pokazane już po odjeździe różniły się od tego, co było widać tuż przed odjazdem (zapisujemy wersję sprzed odjazdu). Pełne dane: katalog `data/`.
