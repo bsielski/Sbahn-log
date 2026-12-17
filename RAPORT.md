@@ -1,27 +1,27 @@
 # Punktualność S2: Markt Schwaben ⇄ Grub
 
-Aktualizacja: 2026-12-17 10:19 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
+Aktualizacja: 2026-12-17 16:53 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
 
 ## Ostatnie 7 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 27 | 0 (0%) | 4 (15%) | 1 (4%) | 4.7 min | 17 | 0 |
-| Grub → Markt Schwaben | 32 | 1 (3%) | 11 (34%) | 5 (16%) | 7.2 min | 10 | 0 |
+| Markt Schwaben → Grub | 30 | 0 (0%) | 4 (13%) | 1 (3%) | 4.4 min | 19 | 0 |
+| Grub → Markt Schwaben | 36 | 1 (3%) | 12 (33%) | 5 (14%) | 7.1 min | 13 | 0 |
 
 ## Ostatnie 30 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 99 | 6 (6%) | 13 (13%) | 5 (5%) | 5.0 min | 62 | 0 |
-| Grub → Markt Schwaben | 115 | 1 (1%) | 24 (21%) | 9 (8%) | 6.2 min | 59 | 0 |
+| Markt Schwaben → Grub | 102 | 6 (6%) | 13 (13%) | 5 (5%) | 4.9 min | 64 | 0 |
+| Grub → Markt Schwaben | 119 | 1 (1%) | 25 (21%) | 9 (8%) | 6.2 min | 62 | 0 |
 
 ## Dzień po dniu (14 dni)
 
 | Data | Kierunek | Kursy | Odwołane | ≥5 min | ≥10 min |
 |---|---|---|---|---|---|
-| 2026-12-17 | Markt Schwaben → Grub | 1 | 0 | 0 | 0 |
-| 2026-12-17 | Grub → Markt Schwaben | 1 | 0 | 0 | 0 |
+| 2026-12-17 | Markt Schwaben → Grub | 4 | 0 | 0 | 0 |
+| 2026-12-17 | Grub → Markt Schwaben | 5 | 0 | 1 | 0 |
 | 2026-12-16 | Markt Schwaben → Grub | 6 | 0 | 0 | 0 |
 | 2026-12-16 | Grub → Markt Schwaben | 6 | 0 | 2 | 0 |
 | 2026-12-15 | Markt Schwaben → Grub | 3 | 0 | 0 | 0 |
@@ -53,6 +53,7 @@ Aktualizacja: 2026-12-17 10:19 (czas lokalny). Liczone są kursy, które już po
 
 | Data | Kierunek | Linia | Plan | Rzeczywiście | Opóźn. | Status | Uwagi |
 |---|---|---|---|---|---|---|---|
+| 2026-12-17 | Grub → Markt Schwaben | S2 | 10:17 | 10:22 | 5 min | jechał | Verspätung eines vorausfahrenden Zuges |
 | 2026-12-16 | Grub → Markt Schwaben | S2 | 19:17 | 19:26 | 9 min | jechał | Verspätung eines vorausfahrenden Zuges |
 | 2026-12-16 | Grub → Markt Schwaben | S2 | 18:57 | 19:03 | 6 min | jechał | Ärztliche Versorgung eines Fahrgastes |
 | 2026-12-14 | Grub → Markt Schwaben | S2 | 19:37 | 19:43 | 6 min | jechał | Fährt nur bis Markt Schwaben / Verspätung eines vorausfahrenden Zuges |
