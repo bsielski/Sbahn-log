@@ -1,27 +1,27 @@
 # Punktualność S2: Markt Schwaben ⇄ Grub
 
-Aktualizacja: 2026-12-20 20:19 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
+Aktualizacja: 2026-12-20 23:34 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
 
 ## Ostatnie 7 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 47 | 4 (9%) | 2 (4%) | 1 (2%) | 3.1 min | 27 | 3 |
-| Grub → Markt Schwaben | 51 | 4 (8%) | 8 (16%) | 0 (0%) | 3.5 min | 21 | 1 |
+| Markt Schwaben → Grub | 51 | 4 (8%) | 2 (4%) | 1 (2%) | 3.1 min | 30 | 3 |
+| Grub → Markt Schwaben | 54 | 4 (7%) | 8 (15%) | 0 (0%) | 3.5 min | 23 | 1 |
 
 ## Ostatnie 30 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 132 | 10 (8%) | 14 (11%) | 6 (5%) | 4.6 min | 81 | 3 |
-| Grub → Markt Schwaben | 150 | 5 (3%) | 28 (19%) | 9 (6%) | 5.5 min | 74 | 1 |
+| Markt Schwaben → Grub | 136 | 10 (7%) | 14 (10%) | 6 (4%) | 4.5 min | 84 | 3 |
+| Grub → Markt Schwaben | 153 | 5 (3%) | 28 (18%) | 9 (6%) | 5.5 min | 76 | 1 |
 
 ## Dzień po dniu (14 dni)
 
 | Data | Kierunek | Kursy | Odwołane | ≥5 min | ≥10 min |
 |---|---|---|---|---|---|
-| 2026-12-20 | Markt Schwaben → Grub | 4 | 1 | 0 | 0 |
-| 2026-12-20 | Grub → Markt Schwaben | 5 | 2 | 0 | 0 |
+| 2026-12-20 | Markt Schwaben → Grub | 8 | 1 | 0 | 0 |
+| 2026-12-20 | Grub → Markt Schwaben | 8 | 2 | 0 | 0 |
 | 2026-12-19 | Markt Schwaben → Grub | 12 | 3 | 0 | 0 |
 | 2026-12-19 | Grub → Markt Schwaben | 12 | 2 | 0 | 0 |
 | 2026-12-18 | Markt Schwaben → Grub | 8 | 0 | 1 | 1 |
@@ -48,8 +48,6 @@ Aktualizacja: 2026-12-20 20:19 (czas lokalny). Liczone są kursy, które już po
 | 2026-12-08 | Grub → Markt Schwaben | 3 | 0 | 0 | 0 |
 | 2026-12-07 | Markt Schwaben → Grub | 3 | 0 | 0 | 0 |
 | 2026-12-07 | Grub → Markt Schwaben | 3 | 0 | 0 | 0 |
-| 2026-12-06 | Markt Schwaben → Grub | 6 | 0 | 0 | 0 |
-| 2026-12-06 | Grub → Markt Schwaben | 7 | 0 | 0 | 0 |
 
 ## Problemy z ostatnich 7 dni (odwołania i opóźnienia ≥5 min)
 
