@@ -1,13 +1,13 @@
 # Punktualność S2: Markt Schwaben ⇄ Grub
 
-Aktualizacja: 2026-12-25 10:56 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
+Aktualizacja: 2026-12-25 18:01 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
 
 ## Ostatnie 7 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 54 | 4 (7%) | 5 (9%) | 1 (2%) | 3.8 min | 32 | 3 |
-| Grub → Markt Schwaben | 59 | 4 (7%) | 8 (14%) | 1 (2%) | 4.0 min | 29 | 1 |
+| Markt Schwaben → Grub | 50 | 4 (8%) | 4 (8%) | 0 (0%) | 3.3 min | 31 | 3 |
+| Grub → Markt Schwaben | 55 | 4 (7%) | 7 (13%) | 1 (2%) | 3.9 min | 26 | 1 |
 
 ## Ostatnie 30 dni
 
@@ -47,8 +47,6 @@ Aktualizacja: 2026-12-25 10:56 (czas lokalny). Liczone są kursy, które już po
 | 2026-12-13 | Grub → Markt Schwaben | 3 | 0 | 0 | 0 |
 | 2026-12-12 | Markt Schwaben → Grub | 5 | 0 | 1 | 0 |
 | 2026-12-12 | Grub → Markt Schwaben | 6 | 0 | 2 | 1 |
-| 2026-12-11 | Markt Schwaben → Grub | 4 | 0 | 1 | 0 |
-| 2026-12-11 | Grub → Markt Schwaben | 4 | 0 | 3 | 2 |
 
 ## Problemy z ostatnich 7 dni (odwołania i opóźnienia ≥5 min)
 
@@ -73,7 +71,5 @@ Aktualizacja: 2026-12-25 10:56 (czas lokalny). Liczone są kursy, które już po
 | 2026-12-19 | Grub → Markt Schwaben | S2 | 23:17 | — | – min | odwołany | Bauarbeiten / Fährt nur bis Ostbahnhof |
 | 2026-12-19 | Markt Schwaben → Grub | S2 | 22:56 | — | – min | odwołany |  |
 | 2026-12-19 | Markt Schwaben → Grub | S2 | 20:56 | — | – min | odwołany ⚠︎ zmieniony po fakcie | Bauarbeiten |
-| 2026-12-18 | Grub → Markt Schwaben | S2 | 16:57 | 17:03 | 6 min | jechał |  |
-| 2026-12-18 | Markt Schwaben → Grub | S2 | 16:36 | 16:52 | 16 min | jechał |  |
 
 „Zmiany po fakcie” = kursy, dla których dane DB pokazane już po odjeździe różniły się od tego, co było widać tuż przed odjazdem (zapisujemy wersję sprzed odjazdu). Pełne dane: katalog `data/`.
