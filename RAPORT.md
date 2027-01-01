@@ -1,27 +1,27 @@
 # Punktualność S2: Markt Schwaben ⇄ Grub
 
-Aktualizacja: 2027-01-01 11:44 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
+Aktualizacja: 2027-01-01 19:34 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
 
 ## Ostatnie 7 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
 | Markt Schwaben → Grub | 56 | 0 (0%) | 0 (0%) | 0 (0%) | 1.5 min | 48 | 0 |
-| Grub → Markt Schwaben | 56 | 0 (0%) | 2 (4%) | 1 (2%) | 3.7 min | 37 | 0 |
+| Grub → Markt Schwaben | 56 | 0 (0%) | 2 (4%) | 1 (2%) | 3.7 min | 38 | 0 |
 
 ## Ostatnie 30 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 192 | 6 (3%) | 14 (7%) | 4 (2%) | 3.6 min | 132 | 3 |
-| Grub → Markt Schwaben | 206 | 5 (2%) | 34 (17%) | 10 (5%) | 5.1 min | 103 | 1 |
+| Markt Schwaben → Grub | 195 | 6 (3%) | 14 (7%) | 4 (2%) | 3.6 min | 135 | 3 |
+| Grub → Markt Schwaben | 209 | 5 (2%) | 34 (16%) | 10 (5%) | 5.1 min | 106 | 1 |
 
 ## Dzień po dniu (14 dni)
 
 | Data | Kierunek | Kursy | Odwołane | ≥5 min | ≥10 min |
 |---|---|---|---|---|---|
-| 2027-01-01 | Markt Schwaben → Grub | 2 | 0 | 0 | 0 |
-| 2027-01-01 | Grub → Markt Schwaben | 1 | 0 | 0 | 0 |
+| 2027-01-01 | Markt Schwaben → Grub | 5 | 0 | 0 | 0 |
+| 2027-01-01 | Grub → Markt Schwaben | 4 | 0 | 0 | 0 |
 | 2026-12-31 | Markt Schwaben → Grub | 9 | 0 | 0 | 0 |
 | 2026-12-31 | Grub → Markt Schwaben | 7 | 0 | 0 | 0 |
 | 2026-12-30 | Markt Schwaben → Grub | 6 | 0 | 0 | 0 |
@@ -48,8 +48,6 @@ Aktualizacja: 2027-01-01 11:44 (czas lokalny). Liczone są kursy, które już po
 | 2026-12-20 | Grub → Markt Schwaben | 10 | 2 | 0 | 0 |
 | 2026-12-19 | Markt Schwaben → Grub | 12 | 3 | 0 | 0 |
 | 2026-12-19 | Grub → Markt Schwaben | 12 | 2 | 0 | 0 |
-| 2026-12-18 | Markt Schwaben → Grub | 8 | 0 | 1 | 1 |
-| 2026-12-18 | Grub → Markt Schwaben | 8 | 0 | 2 | 0 |
 
 ## Problemy z ostatnich 7 dni (odwołania i opóźnienia ≥5 min)
 
