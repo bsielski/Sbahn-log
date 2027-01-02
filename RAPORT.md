@@ -1,27 +1,27 @@
 # Punktualność S2: Markt Schwaben ⇄ Grub
 
-Aktualizacja: 2027-01-02 17:46 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
+Aktualizacja: 2027-01-02 22:15 (czas lokalny). Liczone są kursy, które już powinny były odjechać. „Opóźnienie” = opóźnienie odjazdu ze stacji początkowej (gdy MVG go nie podaje — opóźnienie na stacji docelowej).
 
 ## Ostatnie 7 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 55 | 0 (0%) | 0 (0%) | 0 (0%) | 1.5 min | 47 | 0 |
+| Markt Schwaben → Grub | 55 | 0 (0%) | 0 (0%) | 0 (0%) | 1.6 min | 46 | 0 |
 | Grub → Markt Schwaben | 56 | 0 (0%) | 3 (5%) | 1 (2%) | 3.8 min | 37 | 0 |
 
 ## Ostatnie 30 dni
 
 | Kierunek | Kursy | Odwołane | Opóźn. ≥5 min | Opóźn. ≥10 min | Śr. opóźn. | Brak danych | Zmiany po fakcie |
 |---|---|---|---|---|---|---|---|
-| Markt Schwaben → Grub | 198 | 5 (3%) | 13 (7%) | 3 (2%) | 3.6 min | 141 | 3 |
-| Grub → Markt Schwaben | 215 | 5 (2%) | 34 (16%) | 9 (4%) | 5.0 min | 111 | 1 |
+| Markt Schwaben → Grub | 201 | 5 (2%) | 13 (6%) | 3 (1%) | 3.5 min | 143 | 3 |
+| Grub → Markt Schwaben | 218 | 5 (2%) | 34 (16%) | 9 (4%) | 5.0 min | 113 | 1 |
 
 ## Dzień po dniu (14 dni)
 
 | Data | Kierunek | Kursy | Odwołane | ≥5 min | ≥10 min |
 |---|---|---|---|---|---|
-| 2027-01-02 | Markt Schwaben → Grub | 4 | 0 | 0 | 0 |
-| 2027-01-02 | Grub → Markt Schwaben | 6 | 0 | 1 | 0 |
+| 2027-01-02 | Markt Schwaben → Grub | 7 | 0 | 0 | 0 |
+| 2027-01-02 | Grub → Markt Schwaben | 9 | 0 | 1 | 0 |
 | 2027-01-01 | Markt Schwaben → Grub | 8 | 0 | 0 | 0 |
 | 2027-01-01 | Grub → Markt Schwaben | 7 | 0 | 0 | 0 |
 | 2026-12-31 | Markt Schwaben → Grub | 9 | 0 | 0 | 0 |
